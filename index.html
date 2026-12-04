@@ -87,6 +87,25 @@ tr:nth-child(even)>td{background:color-mix(in srgb,var(--pri) 4%,transparent)}tr
 .lbox{width:100%;max-width:380px;background:var(--card);border-radius:24px;padding:24px;box-shadow:0 20px 50px rgba(60,120,140,.18);display:flex;flex-direction:column;gap:10px}
 .lbox input,.lbox select{width:100%}.tabs{display:flex;gap:8px}.tabs button{flex:1}
 @media print{header,button,nav,select,footer{display:none!important}body{background:#fff}}
+#asst-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;padding:0;font-size:26px;line-height:1;color:#fff;background:linear-gradient(135deg,#3aa57a,#6fcf9f 60%,#7cc4d8);box-shadow:0 8px 24px rgba(40,110,90,.35);z-index:60;cursor:pointer}
+#asst-fab:hover{transform:scale(1.06)}
+#asst-panel{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 24px));height:min(540px,calc(100vh - 120px));height:min(540px,calc(100dvh - 120px));display:none;flex-direction:column;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;box-shadow:0 16px 48px rgba(20,60,50,.25);overflow:hidden;z-index:61}
+#asst-panel.on{display:flex}
+.asst-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#3aa57a,#6fcf9f);color:#fff}
+.asst-h b{display:block;font-size:.98rem}.asst-h small{display:block;font-size:.72rem;opacity:.95;line-height:1.25}
+.asst-h button{margin-left:auto;flex:0 0 auto;background:rgba(255,255,255,.25);color:#fff;border:0;border-radius:8px;width:32px;height:32px;padding:0;font-size:20px;line-height:1}
+#asst-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.asst-m{max-width:88%;padding:8px 11px;border-radius:14px;font-size:.92rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.asst-m.u{align-self:flex-end;background:#3aa57a;color:#fff;border-bottom-right-radius:4px}
+.asst-m.b{align-self:flex-start;background:var(--bg);border:1px solid var(--bd);border-bottom-left-radius:4px}
+.asst-m a{color:#2c7d5d;font-weight:600}.asst-m .rel{display:block;margin-top:6px;font-size:.8rem;color:var(--mut)}
+#asst-chips{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;border-top:1px solid var(--bd)}
+#asst-chips button{flex:0 0 auto;white-space:nowrap;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:5px 11px;font-size:.82rem}
+#asst-form{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd)}
+#asst-in{flex:1;min-width:0;font-size:16px;border-radius:20px;padding:8px 14px}
+#asst-form button{border-radius:20px;padding:0 16px}
+@media(max-width:600px){#asst-panel{right:8px;left:8px;width:auto;bottom:calc(80px + env(safe-area-inset-bottom,0px));height:calc(100vh - 110px);height:calc(100dvh - 110px)}}
+@media print{#asst-fab,#asst-panel{display:none!important}}
 </style></head><body>
 <header><div class="top"><div class="logo"><span class="lg">📚</span><div>Нийгэм судлал<small>10 · 11 · 12-р анги — дотоод систем</small></div></div>
 <div class="row" style="margin:0"><select id="role"><option value="teacher">Багш</option><option value="student">Сурагч</option></select><select id="me" style="display:none"></select><span id="who" class="mut"></span><button class="alt" onclick="tgl()" title="Цайвар / харанхуй">🌓</button><button class="alt" onclick="logout()">Гарах</button></div></div>
@@ -95,18 +114,19 @@ tr:nth-child(even)>td{background:color-mix(in srgb,var(--pri) 4%,transparent)}tr
 <div id="login"></div>
 <script>
 const C=[10,11,12],NUM={10:38,11:40,12:36};
-const TOPS={10:['Соёлын бүтэц','Нийгэмшилт','Нийгмийн бүтэц, тогтвортой тал','Нийгмийн судалгаа','Эрх мэдлийн хуваарилалт ба гүйцэтгэх засаглал','Ардчиллын үнэт зүйлс ба Монгол улсын Үндсэн хууль'],11:['Гэр бүлийн асуудал','Бүлэг, байгууллага','Нийгмийн хамгаалал','Нийгмийн өөрчлөлт','Нийгмийн давхраажилт'],12:['Хүний эрх','Иргэний нийгэм','Олон улсын харилцаа','Эдийн засгийн тогтвортой байдал','Нийгмийн хариуцлага']};
-const EL=c=>c<12?`https://econtent.edu.mn/videoEBS/${c}rangi/niis`:'https://econtent.edu.mn/';
+const TOPS={10: ["Соёлын ангилал", "Соёлын бүтэц", "Нийгэмшилт", "Нийгмийн бүтэц, тогтвортой тал", "Нийгмийн судалгаа", "Монгол улсын улс төр, эдийн засгийн гадаад харилцааны хэлбэр", "Монгол улсын олон улсын хамтын нийгэмлэг дэх оролцоо", "Монгол улс олон улсын харилцааны оролцогч болох нь", "Улсуудын орлогын ялгаатай байдал (СОНГОН СУДЛАХ)", "Төрийн үйлчилгээ", "Засгийн газрын үйл ажиллагаа ба шийдвэрийн төрөл", "Эрх мэдлийн хуваарилалт ба гүйцэтгэх засаглал", "Монгол дахь ардчиллын төлөв байдал, үнэлгээ", "Авлига түүний нийгэмд үзүүлэх сөрөг үр дагаврыг тодорхойлцгооё (СОНГОН СУДЛАХ)", "Шудрага ёс ба авлига (СОНГОН СУДЛАХ)", "Ардчиллын үнэт зүйлс ба Монгол улсын Үндсэн хууль", "Бизнесийн ёс зүй", "Нийгмийн сайн сайхан байдал ба эдийн засгийн өсөлт", "Макро эдийн засгийн нэгдмэл үзүүлэлтүүдийг тооцоолох", "Макро эдийн засгийн асуудлууд"], 11: ["Гэр бүлийн асуудал", "Бүлэг, байгууллага", "Нийгмийн хамгаалал", "Нийгмийн өөрчлөлт", "Нийгмийн давхраажилт", "Хөрш улсууд болон гурав дахь хөрштэй харилцах тулгамдсан асуудлыг шийдвэрлэх арга зам юу вэ? (СОНГОН СУДЛАХ)", "Монгол улсын гадаад харилцааны Зөөлөн хүчний бодлого", "Монгол улс олон улсын хамтын нийгэмлэг дэх үйл ажиллагаанд хэрхэн оролцож байна вэ?", "ОУХ-ны улс бус оролцогчид ямар нөлөө үзүүлж байна вэ?", "Улс төрийн институтуудын чиг үүрэг, үйл ажиллагааг харьцуулан судлах", "Орон нутгийн хөгжлийн бодлогыг бүсчилсэн хөгжлийн үзэл баримтлалтай уялдуулан сайжруулах (СОНГОН СУДЛАХ)", "Хэвлэл мэдээллийн хэрэгсэл нийгэм, улс төрийн үйл явцад ямар үүрэг, нөлөөтэй вэ?", "Хөдөө орон нутгийн иргэд хот руу шилжих хөдөлгөөнийг хэрхэн зохицуулах боломжтой вэ? (СОНГОН СУДЛАХ)", "Иргэд улс төрийн сонгуульд хэрхэн оролцох вэ?", "Ардчилсан сонгуулийн зарчмын хэрэгжилт (СОНГОН СУДЛАХ)", "Иргэний нийгмийн мөн чанарыг судалж, өөрсдийн оролцоог тодорхойлъё", "Гадаад худалдааны үр ашгийг нэмэгдүүлэх санал дэвшүүлцгээе", "Төрийн эдийн засгийн үр ашгийг нэмэгдүүлэх ямар боломжууд байна вэ?", "Төрийн эдийн засгийн бодлогод үндэслэн үндэсний эдийн засгийг хөгжүүлэх нь", "Төр эдийн засгийг ямар бодлогоор зохицуулдаг вэ?"], 12: ["Бүлэг, байгууллага", "Нийгмийн харилцан үйлдэл", "Нийгмийн бүтэц ба соёл", "Төрийн гадаад бодлого", "Улс төрийн үйл явц, хэвлэл мэдээлэл", "Улс төрийн соёл, үзэл суртал", "Улс төрийн үйл явцад байгууллага, хошуучлагчийн оролцоо", "Улс төрийн засаглал", "Улс төрийн шинжлэх ухаан", "Эдийн засгийн өсөлт", "Төрийн эдийн засгийн сангийн ба мөнгөний бодлого", "Макро эдийн засгийн үзүүлэлтүүд", "Бүтээгдэхүүн үйлчилгээний зах зээл", "Хүчин зүйлийн зах зээл", "Эдийн засгийн судалгааны аргууд", "Эдийн засгийн тогтолцоо, түүний ангилал, онцлог", "Эдийн засгийн судлах зүйл, ач холбогдол", "МЁЗ Монголчуудын соёлын өв", "Эдийн засгийн онолын сэтгэлгээний үүсэл, хөгжил"]};
+const TID={10: [3946, 3731, 3519, 3303, 3121, 2938, 2781, 2749, 2645, 2053, 1790, 1667, 1487, 1362, 1326, 1160, 1155, 884, 833, 327], 11: [3948, 3739, 3521, 3306, 3123, 2911, 2861, 2800, 2689, 2063, 1915, 1832, 1625, 1493, 1290, 1205, 1045, 886, 554, 335], 12: [3735, 3524, 3124, 2836, 2654, 2501, 2287, 2025, 1918, 1836, 1713, 1495, 1411, 1210, 1002, 921, 889, 710, 630]};
+const EL=c=>`https://econtent.edu.mn/videoEBS/${c}rangi/niis`,TL=(c,i)=>EL(c)+"/"+TID[c][i];
 const SUR=['Бат','Дорж','Ганбат','Сүх','Нямаа','Болд','Цэрэн','Эрдэнэ','Баяр','Лхагва','Пүрэв','Мөнх'];
 const FN=['Анхбаяр','Саруул','Номин','Тэмүүлэн','Билгүүн','Оюунаа','Мөнхзул','Эрдэнэ','Урангоо','Хулан','Золбоо','Тулга','Идэр','Сарнай','Тамир','Алтанзул','Хосбаяр','Дөлгөөн','Батцэцэг','Наран'];
 let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
 function build(){const st=[];let id=1;C.forEach(c=>{for(let i=0;i<NUM[c];i++){st.push({id:id++,cls:c,name:SUR[(i*5+c)%12]+' '+FN[(i*7+c)%20],phone:'99'+String(100000+Math.floor(rnd()*899999)),par:'88'+String(100000+Math.floor(rnd()*899999)),hw:60+Math.floor(rnd()*40),quiz:55+Math.floor(rnd()*45),exam:50+Math.floor(rnd()*50)})}});
 const topics={};C.forEach(c=>topics[c]=TOPS[c].map(()=>55+Math.floor(rnd()*40)));
-return{st,topics,att:{},notes:[],hw:[{id:1,cls:10,topic:TOPS[10][1],title:'Нийгэмшилт: эссэ бичих',due:'2026-12-07',desc:'Нийгэмшлийн агентуудыг жишээгээр тайлбарла'},{id:2,cls:11,topic:TOPS[11][4],title:'Нийгмийн давхраажилт: тест',due:'2026-12-08',desc:'econtent хичээлийг үзээд тест бөглө'},{id:3,cls:12,topic:TOPS[12][0],title:'Хүний эрх: төсөл',due:'2026-12-10',desc:'Бүлгээр хийх'}],done:{},
-prof:{name:'Багшийн нэр (энд засна)',edu:'Боловсролын их сургууль — Нийгмийн ухааны багш (бакалавр/магистр)',skills:'Идэвхтэй сургалт, шалгалтын шинжилгээ, дижитал хичээл, сурагчийн хөгжлийн дэмжлэг',bio:'Нийгмийн ухааны багш. 10, 11, 12-р ангид нийгэм судлал зааж, сурагчдад иргэний ухамсар, шүүмжлэлт сэтгэлгээг хөгжүүлэхийг зорьдог.',phone:'99xx-xxxx',sched:[['Даваа','1-р цаг (08:00)','10-р анги'],['Даваа','3-р цаг (10:00)','11-р анги'],['Мягмар','2-р цаг (09:00)','12-р анги'],['Лхагва','1-р цаг (08:00)','11-р анги'],['Лхагва','4-р цаг (11:00)','10-р анги'],['Пүрэв','2-р цаг (09:00)','12-р анги'],['Баасан','3-р цаг (10:00)','10-р анги']]},role:'teacher',me:1,cls:10}}
-let S;try{S=JSON.parse(localStorage.getItem('ns_portal3')||'null')}catch(e){}
-if(!S)S=build();S.qa=S.qa||[];S.plans=S.plans||{};
-const save=()=>{try{localStorage.setItem('ns_portal3',JSON.stringify(S))}catch(e){}};
+return{st,topics,att:{},notes:[],hw:[{id:1,cls:10,topic:TOPS[10][2],title:'Нийгэмшилт: эссэ бичих',due:'2026-12-07',desc:'Нийгэмшлийн агентуудыг жишээгээр тайлбарла'},{id:2,cls:11,topic:TOPS[11][4],title:'Нийгмийн давхраажилт: тест',due:'2026-12-08',desc:'econtent хичээлийг үзээд тест бөглө'},{id:3,cls:12,topic:TOPS[12][0],title:'Бүлэг, байгууллага: төсөл',due:'2026-12-10',desc:'Бүлгээр хийх'}],done:{},
+prof:{name:'Багшийн нэр (энд засна)',edu:'Монгол Улсын Их Сургууль — Түүх, нийгмийн ухааны багш (Магистр)',skills:'Идэвхтэй сургалт, шалгалтын шинжилгээ, дижитал хичээл, сурагчийн хөгжлийн дэмжлэг',bio:'Нийгмийн ухааны багш. 10, 11, 12-р ангид нийгэм судлал зааж, сурагчдад иргэний ухамсар, шүүмжлэлт сэтгэлгээг хөгжүүлэхийг зорьдог.',phone:'99xx-xxxx',sched:[['Даваа','1-р цаг (08:00)','10-р анги'],['Даваа','3-р цаг (10:00)','11-р анги'],['Мягмар','2-р цаг (09:00)','12-р анги'],['Лхагва','1-р цаг (08:00)','11-р анги'],['Лхагва','4-р цаг (11:00)','10-р анги'],['Пүрэв','2-р цаг (09:00)','12-р анги'],['Баасан','3-р цаг (10:00)','10-р анги']]},role:'teacher',me:1,cls:10}}
+let S;try{S=JSON.parse(localStorage.getItem('ns_portal4')||'null')}catch(e){}
+if(!S)S=build();S.qa=S.qa||[];S.plans=S.plans||{};if(S.prof.v!==3){S.prof.edu='Монгол Улсын Их Сургууль — Түүх, нийгмийн ухааны багш (Магистр)';S.prof.v=3}
+const save=()=>{try{localStorage.setItem('ns_portal4',JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const today=new Date().toISOString().slice(0,10);let adate=today;
 const T=S2=>S.role==='teacher',me=()=>S.st.find(s=>s.id==S.me)||S.st[0];
@@ -115,10 +135,11 @@ const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
 const clsSel=()=>`<select onchange="S.cls=+this.value;save();go()">${C.map(c=>`<option value="${c}" ${S.cls==c?'selected':''}>${c}-р анги (${NUM[c]} сурагч)</option>`).join('')}</select>`;
 const av=n=>`<span class="av">${esc(n.split(' ').pop()[0])}</span>`;
 const bar=v=>`<div class="bar"><i style="width:${v}%;${v<60?'background:#e89a9a':v<75?'background:#f0c27a':''}"></i></div>`;
-const pages=[['home','Нүүр'],['teacher','Багш'],['student','Сурагчийн хэсэг'],['att','Ирц'],['hw','Даалгавар'],['marks','Дүn'.replace('n','н')],['ana','Шалгалтын шинжилгээ'],['plan','Төлөвлөгөө']];
-function nav(){const h=location.hash.slice(1)||'home';$('#nav').innerHTML=pages.filter(p=>T()||!['ana','plan'].includes(p[0])).map(p=>`<a href="#${p[0]}" class="${h===p[0]?'on':''}">${{home:'🏠',teacher:'👩‍🏫',student:'🎓',att:'📋',hw:'📝',marks:'🏆',ana:'📊',plan:'🗂'}[p[0]]} ${p[1]}</a>`).join('')}
+const pages=[['home','Нүүр'],['teacher','Багш'],['student','Сурагчийн хэсэг'],['att','Ирц'],['hw','Даалгавар'],['marks','Дүn'.replace('n','н')],['ana','Шалгалтын шинжилгээ'],['plan','Төлөвлөгөө'],['books','Сурах бичиг'],['notes','Туслахын тэмдэглэл']];
+function nav(){const h=location.hash.slice(1)||'home';$('#nav').innerHTML=pages.filter(p=>T()||!['ana','plan','notes'].includes(p[0])).map(p=>`<a href="#${p[0]}" class="${h===p[0]?'on':''}">${{home:'🏠',teacher:'👩‍🏫',student:'🎓',att:'📋',hw:'📝',marks:'🏆',ana:'📊',plan:'🗂',books:'📚',notes:'🤖'}[p[0]]} ${p[1]}</a>`).join('')}
 const V={
-home(){return V.home0()+V.today()},
+home(){return T()?V.home0()+V.today():V.hello()},
+hello(){const s=me();return`<div class="hero"><h1>Сайн байна уу, ${esc(s.name)}! 👋</h1><p>${s.cls}-р анги · Нийгэм судлал</p></div>`},
 home0(){const att=S.att[today+'|'+S.cls]||{};
 return`<div class="hero"><h1>Сайн байна уу! 👋</h1><p>Нийгэм судлал — нийгмийн ухааны хичээлийн дотоод систем · 10, 11, 12-р анги</p><div class="stats"><div><b>${S.st.length}</b><span>Нийт сурагч</span></div><div><b>${avg(S.st.map(tot))}</b><span>Дундаж дүн</span></div><div><b>${S.hw.length}</b><span>Идэвхтэй даалгавар</span></div><div><b>${Object.keys(S.att).length}</b><span>Ирц бүртгэсэн</span></div></div></div>
 <div class="grid">${C.map(c=>{const m=S.st.filter(s=>s.cls==c);return`<div class="card"><h3>${c}-р анги</h3><div class="row" style="margin:0"><div class="ring" style="--p:${avg(m.map(tot))}"><b>${avg(m.map(tot))}</b></div><div><div class="big">${NUM[c]}</div><div class="mut">сурагч · дундаж дүн</div></div></div><div class="mut">Даалгавар: ${S.hw.filter(h=>h.cls==c).length}</div></div>`}).join('')}</div>
@@ -126,10 +147,12 @@ return`<div class="hero"><h1>Сайн байна уу! 👋</h1><p>Нийгэм 
 teacher(){return V.teacher0()+(T()?V.plan():'')},
 plan(){return`<div class="card"><h2>🗂 Хичээлийн төлөвлөгөө</h2><div class="row">${clsSel()}<button class="alt" onclick="window.print()">🖨 Хэвлэх</button></div><div class="mut">Сэдэв бүрт нэгж болон ээлжит интерактив хичээлийн төлөвлөгөө бэлэн. Текстийг засч болно, автоматаар хадгална.</div></div>`+TOPS[S.cls].map((n,i)=>{const p=mkPlan(S.cls,i),k=S.cls+'-'+i;return`<details class="card"><summary><b>${i+1}. ${esc(n)}</b></summary><h3>Нэгж хичээлийн төлөвлөгөө</h3><textarea rows="9" style="width:100%" onchange="sp('${k}','u',this.value)">${esc(p.u)}</textarea><h3>Ээлжит интерактив хичээл</h3><textarea rows="11" style="width:100%" onchange="sp('${k}','l',this.value)">${esc(p.l)}</textarea></details>`}).join('')},
 qa(){const q=T()?S.qa:S.qa.filter(x=>x.sid==S.me),hws=S.hw.filter(h=>T()||h.cls==me().cls);const ask=T()?'':`<div class="row"><select id="qh">${hws.map(h=>`<option value="${h.id}">${esc(h.title)}</option>`).join('')}</select></div><textarea id="qt" rows="3" style="width:100%" placeholder="Ойлгоогүй зүйлээ бичнэ үү..."></textarea><div class="row" style="margin-top:8px"><button onclick="ask()">Багшаас асуух</button></div>`;return`<div class="card"><h2>❓ Багшаас асуух</h2>${ask}${q.slice().reverse().map(x=>{const s=S.st.find(z=>z.id==x.sid),h=S.hw.find(z=>z.id==x.hw);return`<div class="card" style="margin:10px 0 0"><div class="mut">${T()?esc(s.name)+' · ':''}${h?esc(h.title):'Даалгавар'} · ${x.d}</div><p style="margin:4px 0"><b>Асуулт:</b> ${esc(x.q)}</p>${x.a?`<p style="margin:4px 0"><span class="tag">Багшийн хариу</span> ${esc(x.a)}</p>`:T()?`<div class="row"><input id="ra${x.id}" placeholder="Хариулт" style="flex:1"><button onclick="reply(${x.id})">Хариулах</button></div>`:'<span class="tag w">Хариу хүлээж байна</span>'}</div>`}).join('')||'<div class="mut" style="margin-top:8px">Асуулт алга</div>'}</div>`},
-today(){const d=['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'][new Date().getDay()],r=S.prof.sched.filter(x=>x[0]===d),pq=S.qa.filter(x=>!x.a).length;return`<div class="grid"><div class="card"><h2>📅 Өнөөдрийн хичээл (${d})</h2>${r.map(x=>`<p style="margin:4px 0"><span class="tag">${esc(x[1])}</span> ${esc(x[2])}</p>`).join('')||'<span class="mut">Өнөөдөр хичээл алга</span>'}</div></div></div>`},
+books(){const B=[[10,'https://econtent.edu.mn/pages/more.php?id=263'],[11,'https://econtent.edu.mn/pages/more.php?id=350'],[12,'https://econtent.edu.mn/book/12rangi']];
+return`<div class="card"><h2>📚 Нийгэм судлалын сурах бичиг</h2><div class="grid">${B.map(b=>`<div class="card" style="margin:0"><h3>Нийгэм судлал ${b[0]}</h3><div class="row"><a href="${b[1]}" target="_blank"><button>📖 Сурах бичиг унших</button></a><a href="${EL(b[0])}" target="_blank"><button class="alt">🎬 Хичээлүүд</button></a></div><div class="mut">Сэдвүүд (дарахад хичээл нээгдэнэ):</div><ol style="margin:6px 0 0;padding-left:20px;font-size:.88rem">${TOPS[b[0]].map((n,i)=>`<li><a href="${TL(b[0],i)}" target="_blank">${esc(n)}</a></li>`).join('')}</ol></div>`).join('')}</div><div class="mut" style="margin-top:10px">Эх сурвалж: econtent.edu.mn (БШУЯ, БМИТ). 12-р ангийн Нийгэм судлалын ном тухайн сайтын номын жагсаалтаас олдоогүй тул ангийн номын хуудас руу холбосон.</div></div>`},
+today(){const d=['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'][new Date().getDay()],r=S.prof.sched.filter(x=>x[0]===d),pq=S.qa.filter(x=>!x.a).length;return`<div class="grid"><div class="card"><h2>📅 Өнөөдрийн хичээл (${d})</h2>${r.map(x=>`<p style="margin:4px 0"><span class="tag">${esc(x[1])}</span> ${esc(x[2])}</p>`).join('')||'<span class="mut">Өнөөдөр хичээл алга</span>'}</div></div>`},
 teacher0(){const p=S.prof,e=T()?'contenteditable="true"':'';const f=(k,l)=>`<h3>${l}</h3><p ${e} data-k="${k}">${esc(p[k])}</p>`;
-return`<div class="card"><h2>Багшийн танилцуулга</h2>${T()?'<div class="mut">Текст дээр дарж засна, автоматаар хадгална.</div>':''}${f('name','Нэр')}${f('edu','Боловсрол')}${f('skills','Ур чадвар')}${f('bio','Товч намтар')}${f('phone','Утас')}</div>
-<div class="card"><h2>Хичээлийн хуваарь</h2><div class="tw"><table><tr><th>Гараг</th><th>Цаг</th><th>Анги</th></tr>${p.sched.map((r,i)=>`<tr>${r.map((c,j)=>`<td ${e} data-r="${i}" data-c="${j}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div></div>`},
+return`<div class="card"><h2>Багшийн танилцуулга</h2>${T()?'<div class="mut">Текст дээр дарж засна, автоматаар хадгална.</div>':''}${f('name','Нэр')}${f('edu','Боловсрол')}${f('skills','Ур чадвар')}${f('bio','Товч намтар')}</div>
+${T()?`<div class="card"><h2>Хичээлийн хуваарь</h2><div class="tw"><table><tr><th>Гараг</th><th>Цаг</th><th>Анги</th></tr>${p.sched.map((r,i)=>`<tr>${r.map((c,j)=>`<td ${e} data-r="${i}" data-c="${j}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div></div>`:''}`},
 student(){if(!T()){const s=me();return`<div class="card"><h2>${esc(s.name)}</h2><div class="mut">${s.cls}-р анги</div></div>`+V.marks()+V.att()}
 const q=(window.q||'').toLowerCase(),m=S.st.filter(s=>s.cls==S.cls&&s.name.toLowerCase().includes(q));
 return`<div class="card"><h2>Сурагчдын жагсаалт</h2><div class="row">${clsSel()}<input placeholder="Нэрээр хайх" value="${esc(window.q||'')}" oninput="window.q=this.value;go(1)" id="qs"></div><div class="mut">Утасны дугаарууд жишээ өгөгдөл. Бодит дугаараар солино.</div><div class="tw"><table><tr><th>№</th><th>Нэр</th><th>Утас</th><th>Эцэг эхийн утас</th></tr>${m.map((s,i)=>`<tr><td>${i+1}</td><td>${av(s.name)}${esc(s.name)}</td><td>${s.phone}</td><td>${s.par}</td></tr>`).join('')}</table></div></div>`},
@@ -144,13 +167,12 @@ return`<div class="card"><h2>Ирцийн бүртгэл</h2><div class="row">${
 hw(){return V.hw0()},
 hw0(){const l=S.hw.filter(h=>T()||h.cls==me().cls);
 const form=T()?`<div class="card"><h2>Шинэ даалгавар</h2><div class="row"><select id="hc" onchange="fillT()">${C.map(c=>`<option>${c}</option>`).join('')}</select><select id="hs"></select><input id="ht" placeholder="Даалгаврын нэр"><input type="date" id="hd" value="${today}"><input id="hx" placeholder="Тайлбар"><button onclick="addHw()">Нэмэх</button></div></div>`:'';
-return form+`<div class="card"><h2>Даалгаврууд</h2>${l.map(h=>{const n=S.st.filter(s=>s.cls==h.cls),d=n.filter(s=>S.done[h.id+'|'+s.id]).length;return`<div class="card" style="margin:0 0 10px"><b>${esc(h.title)}</b> <span class="tag">${h.cls}-р анги</span> ${h.topic?`<a class="tag w" style="text-decoration:none;color:inherit" target="_blank" href="${EL(h.cls)}">📖 ${esc(h.topic)}</a>`:''}<div class="mut">Хугацаа: ${esc(h.due)} · ${esc(h.desc)}</div>${T()?`<div class="row" style="margin-top:6px">${bar(Math.round(d/n.length*100))}<span class="mut">${d}/${n.length} гүйцэтгэсэн</span><button class="alt" onclick="delHw(${h.id})">Устгах</button></div>`:`<label><input type="checkbox" ${S.done[h.id+'|'+S.me]?'checked':''} onchange="S.done['${h.id}|${S.me}']=this.checked;save()"> Гүйцэтгэсэн</label>`}</div>`}).join('')||'<span class="mut">Даалгавар алга</span>'}</div>`},
+return form+`<div class="card"><h2>Даалгаврууд</h2>${l.map(h=>{const n=S.st.filter(s=>s.cls==h.cls),d=n.filter(s=>S.done[h.id+'|'+s.id]).length;return`<div class="card" style="margin:0 0 10px"><b>${esc(h.title)}</b> <span class="tag">${h.cls}-р анги</span> ${h.topic?`<a class="tag w" style="text-decoration:none;color:inherit" target="_blank" href="${TOPS[h.cls].includes(h.topic)?TL(h.cls,TOPS[h.cls].indexOf(h.topic)):EL(h.cls)}">📖 ${esc(h.topic)}</a>`:''}<div class="mut">Хугацаа: ${esc(h.due)} · ${esc(h.desc)}</div>${T()?`<div class="row" style="margin-top:6px">${bar(Math.round(d/n.length*100))}<span class="mut">${d}/${n.length} гүйцэтгэсэн</span><button class="alt" onclick="delHw(${h.id})">Устгах</button></div>`:`<label><input type="checkbox" ${S.done[h.id+'|'+S.me]?'checked':''} onchange="S.done['${h.id}|${S.me}']=this.checked;save()"> Гүйцэтгэсэн</label>`}</div>`}).join('')||'<span class="mut">Даалгавар алга</span>'}</div>`},
 marks(){if(!T()){const s=me();return`<div class="card"><h2>Миний дүн</h2><div class="tw"><table><tr><th>Даалгавар</th><th>Шалгалт/Quiz</th><th>Улирлын шалгалт</th><th>Нийт</th></tr><tr><td>${s.hw}</td><td>${s.quiz}</td><td>${s.exam}</td><td><b>${tot(s)} (${letter(tot(s))})</b></td></tr></table></div></div>`}
 const m=S.st.filter(s=>s.cls==S.cls);
 return`<div class="card"><h2>Сурагчдын дүн</h2><div class="row">${clsSel()}<span class="mut">Ангийн дундаж: <b>${avg(m.map(tot))}</b></span><button class="alt" onclick="window.print()">🖨 Хэвлэх</button></div><div class="tw"><table><tr><th>№</th><th>Нэр</th><th>Даалгавар</th><th>Quiz</th><th>Улирлын</th><th>Нийт</th></tr>${m.map((s,i)=>`<tr><td>${i+1}</td><td>${av(s.name)}${esc(s.name)}</td>${['hw','quiz','exam'].map(k=>`<td><input type="number" min="0" max="100" value="${s[k]}" onchange="setM(${s.id},'${k}',this.value)"></td>`).join('')}<td id="t${s.id}"><b>${tot(s)}</b> ${letter(tot(s))}</td></tr>`).join('')}</table></div></div>`},
 ana(){const t=S.topics;
-return`<div class="card"><h2>Шалгалтын хариуны шинжилгээ</h2><div class="mut">Сэдвүүдийг <a href="https://econtent.edu.mn/" target="_blank">econtent.edu.mn</a>-ийн Нийгэм судлал (10, 11-р анги)-аас авсан. 12-р ангийн сэдвийг өөрөө шалгаж засна. Сэдэв бүрийн ойлгосон хувийг (%) оруулна, 60%-иас доош бол давтан заана.</div></div>
-<div class="grid">${C.map(c=>{const v=t[c],N=TOPS[c],mi=v.indexOf(Math.min(...v));return`<div class="card"><h3>${c}-р анги · дундаж ${avg(v)}%</h3>${N.map((n,i)=>`<div class="row" style="margin:6px 0 0;justify-content:space-between"><span class="mut">${n}</span><input type="number" min="0" max="100" value="${v[i]}" style="width:64px" onchange="S.topics[${c}][${i}]=Math.min(100,Math.max(0,+this.value||0));save();go()"></div>${bar(v[i])}`).join('')}<p>Сул сэдэв: <span class="tag b">${N[mi]}</span></p></div>`}).join('')}</div>
+return`<div class="grid">${C.map(c=>{const v=t[c],N=TOPS[c],mi=v.indexOf(Math.min(...v));return`<div class="card"><h3>${c}-р анги · дундаж ${avg(v)}%</h3>${N.map((n,i)=>`<div class="row" style="margin:6px 0 0;justify-content:space-between"><span class="mut">${n}</span><input type="number" min="0" max="100" value="${v[i]}" style="width:64px" onchange="S.topics[${c}][${i}]=Math.min(100,Math.max(0,+this.value||0));save();go()"></div>${bar(v[i])}`).join('')}<p>Сул сэдэв: <span class="tag b">${N[mi]}</span></p></div>`}).join('')}</div>
 <div class="card"><h2>Ангиудын харьцуулалт</h2><div class="tw"><table><tr><th>Анги</th><th>Сэдвийн ойлголт</th><th>Улирлын шалгалт</th><th>Давтах сэдэв</th></tr>${C.map(c=>{const v=t[c],m=S.st.filter(s=>s.cls==c);return`<tr><td>${c}-р анги</td><td>${bar(avg(v))}${avg(v)}%</td><td>${avg(m.map(s=>s.exam))}</td><td>${TOPS[c].filter((n,i)=>v[i]<70).join('; ')||'—'}</td></tr>`}).join('')}</table></div></div>`},
 ana2(){const t=S.topics;
 return`<div class="card"><h2>Шалгалтын хариуны шинжилгээ</h2><div class="mut">Сэдэв бүрийн ойлгосон хувийг (%) шалгалтын дүнгээс оруулна. 60%-аас доош бол давтан заахыг зөвлөнө.</div></div>
@@ -163,15 +185,15 @@ document.querySelectorAll('[data-r]').forEach(e=>e.onblur=()=>{S.prof.sched[e.da
 function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.className='on';setTimeout(()=>e.className='',2600)}
 function tgl(){const r=document.documentElement;r.dataset.theme=(r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark'?'light':'dark'}
 function fillT(){const c=+$('#hc').value;$('#hs').innerHTML=TOPS[c].map(n=>`<option>${esc(n)}</option>`).join('')}
-function fillS(){const c=+$('#lc').value;$('#ls').innerHTML=S.st.filter(s=>s.cls==c).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}
+function fillS(){}
 function loginUI(m){m=m||window.lm||'teacher';window.lm=m;const L=$('#login');
 if(S.auth){L.style.display='none';$('#who').textContent=S.auth==='teacher'?'👩‍🏫 '+S.prof.name:'🎓 '+me().name;return}
 L.style.display='grid';
-L.innerHTML=`<div class="lbox"><div class="lg" style="margin:auto">📚</div><h2 style="text-align:center;margin:0">Нийгэм судлал</h2><div class="tabs"><button class="${m=='teacher'?'':'alt'}" onclick="loginUI('teacher')">👩‍🏫 Багш</button><button class="${m=='student'?'':'alt'}" onclick="loginUI('student')">🎓 Сурагч</button></div>`+(m=='teacher'?`${S.prof.reg?`<h3>Багшийн нэвтрэх</h3><input id="lu" placeholder="Таны нэр"><input id="lp" type="password" placeholder="Нууц үг"><button onclick="doLogin()">Нэвтрэх</button>`:`<h3>Багш анх удаа бүртгүүлэх</h3><input id="lu" placeholder="Овог нэр"><input id="lp" type="password" placeholder="Нууц үг үүсгэх (4+ тэмдэгт)"><button onclick="doLogin()">Бүртгүүлж нэвтрэх</button><div class="mut">Дараа нь өөрийн нэр, нууц үгээрээ нэвтэрнэ.</div>`}`:`<h3>Сурагчийн нэвтрэх</h3><select id="lc" onchange="fillS()">${C.map(c=>`<option value="${c}">${c}-р анги</option>`).join('')}</select><select id="ls"></select><input id="lp" type="password" inputmode="numeric" placeholder="ПИН (утасны сүүлийн 4 орон)"><button onclick="doLogin()">Нэвтрэх</button><div class="mut">ПИН = өөрийн утасны сүүлийн 4 орон</div>`)+`</div>`;if(m=='student')fillS()}
-function doLogin(){const p=$('#lp').value;if(window.lm=='teacher'){const u=$('#lu').value.trim();if(!S.prof.reg){if(u.length<2||p.length<4)return toast('Нэр болон 4+ тэмдэгттэй нууц үг оруулна уу');S.prof.name=u;S.prof.reg=1;S.prof.pw=p;S.auth='teacher';S.role='teacher'}else if(u.toLowerCase()==S.prof.name.trim().toLowerCase()&&p==S.prof.pw){S.auth='teacher';S.role='teacher'}else return toast('Нэр эсвэл нууц үг буруу байна')}else{const s=S.st.find(x=>x.id==$('#ls').value);if(s&&p==s.phone.slice(-4)){S.auth='student';S.role='student';S.me=s.id}else return toast('ПИН буруу байна')}save();roleUI();loginUI();go()}
+L.innerHTML=`<div class="lbox"><div class="lg" style="margin:auto">📚</div><h2 style="text-align:center;margin:0">Нийгэм судлал</h2><div class="tabs"><button class="${m=='teacher'?'':'alt'}" onclick="loginUI('teacher')">👩‍🏫 Багш</button><button class="${m=='student'?'':'alt'}" onclick="loginUI('student')">🎓 Сурагч</button></div>`+(m=='teacher'?`${S.prof.reg?`<h3>Багшийн нэвтрэх</h3><input id="lu" placeholder="Таны нэр"><input id="lp" type="password" placeholder="Нууц үг"><button onclick="doLogin()">Нэвтрэх</button>`:`<h3>Багш анх удаа бүртгүүлэх</h3><input id="lu" placeholder="Овог нэр"><input id="lp" type="password" placeholder="Нууц үг үүсгэх (4+ тэмдэгт)"><button onclick="doLogin()">Бүртгүүлж нэвтрэх</button><div class="mut">Дараа нь өөрийн нэр, нууц үгээрээ нэвтэрнэ.</div>`}`:`<h3>Сурагчийн нэвтрэх</h3><select id="lc">${C.map(c=>`<option value="${c}">${c}-р анги</option>`).join('')}</select><input id="ls" placeholder="Өөрийн нэр (овог нэр)"><input id="lp" type="password" inputmode="numeric" placeholder="Нэвтрэх код (эцэг эхийн утасны сүүлийн 4 орон)"><button onclick="doLogin()">Нэвтрэх</button><div class="mut">Код = эцэг эхийн утасны дугаарын сүүлийн 4 орон</div>`)+`</div>`;if(m=='student')fillS()}
+function doLogin(){const p=$('#lp').value;if(window.lm=='teacher'){const u=$('#lu').value.trim();if(!S.prof.reg){if(u.length<2||p.length<4)return toast('Нэр болон 4+ тэмдэгттэй нууц үг оруулна уу');S.prof.name=u;S.prof.reg=1;S.prof.pw=p;S.auth='teacher';S.role='teacher'}else if(u.toLowerCase()==S.prof.name.trim().toLowerCase()&&p==S.prof.pw){S.auth='teacher';S.role='teacher'}else return toast('Нэр эсвэл нууц үг буруу байна')}else{const nm=$('#ls').value.trim().toLowerCase(),s=S.st.find(x=>x.cls==+$('#lc').value&&x.name.toLowerCase()==nm);if(s&&p==s.par.slice(-4)){S.auth='student';S.role='student';S.me=s.id}else return toast('Нэр эсвэл код буруу байна')}save();roleUI();loginUI();go()}
 function logout(){S.auth=null;save();loginUI();go()}
 const MET=['Бүлгийн хэлэлцүүлэг','Дебат','Кейс шинжилгээ','Jigsaw','Венн диаграм','Дугуй ширээний ярилцлага','Мини төсөл','Сэтгэлгээний газрын зураг'];
-function mkPlan(c,i){const n=TOPS[c][i],m=MET[(i+c)%8],p=S.plans[c+'-'+i]||{};return{u:p.u||['Нэгж: '+n,'Хугацаа: 4 цаг','Зорилго: '+n+' сэдвийн үндсэн ойлголтыг тайлбарлаж, Монголын бодит жишээнд хэрэглэнэ.','Хүлээгдэх үр дүн: тодорхойлно · харьцуулна · шүүмжлэн дүгнэнэ','Цаг 1: Ойлголт, сэдэл · Цаг 2: Шинжилгээ, жишээ · Цаг 3: '+m+' · Цаг 4: Нэгжийн дүгнэлт, шалгалт','Үнэлгээ: рубрик (4 түвшин), богино тест, бүлгийн үнэлгээ','Эх сурвалж: сурах бичиг, '+EL(c)].join('\n'),l:p.l||['Хичээл: '+n+' (ээлжит, 40 мин)','Зорилго: Сэдвийн гол ойлголтыг тайлбарлаж, жишээгээр баталгаажуулна.','1) Сэдэл (5 мин): асуулт, бодит жишээ','2) Шинэ мэдлэг (12 мин): econtent хичээл үзэж, тэмдэглэл хөтөлнө','3) Интерактив үйл ажиллагаа (15 мин): '+m,'4) Бататгал (5 мин): богино тест (Kahoot/Quizizz)','5) Дүгнэлт, даалгавар (3 мин): сэтгэгдлийн хуудас','Үнэлгээ: оролцоо, бүлгийн ажил, богино тест','Хэрэглэгдэхүүн: сурах бичиг, '+EL(c)].join('\n')}}
+function mkPlan(c,i){const n=TOPS[c][i],m=MET[(i+c)%8],p=S.plans[c+'-'+i]||{};return{u:p.u||['Нэгж: '+n,'Хугацаа: 4 цаг','Зорилго: '+n+' сэдвийн үндсэн ойлголтыг тайлбарлаж, Монголын бодит жишээнд хэрэглэнэ.','Хүлээгдэх үр дүн: тодорхойлно · харьцуулна · шүүмжлэн дүгнэнэ','Цаг 1: Ойлголт, сэдэл · Цаг 2: Шинжилгээ, жишээ · Цаг 3: '+m+' · Цаг 4: Нэгжийн дүгнэлт, шалгалт','Үнэлгээ: рубрик (4 түвшин), богино тест, бүлгийн үнэлгээ','Эх сурвалж: сурах бичиг, '+TL(c,i)].join('\n'),l:p.l||['Хичээл: '+n+' (ээлжит, 40 мин)','Зорилго: Сэдвийн гол ойлголтыг тайлбарлаж, жишээгээр баталгаажуулна.','1) Сэдэл (5 мин): асуулт, бодит жишээ','2) Шинэ мэдлэг (12 мин): econtent хичээл үзэж, тэмдэглэл хөтөлнө','3) Интерактив үйл ажиллагаа (15 мин): '+m,'4) Бататгал (5 мин): богино тест (Kahoot/Quizizz)','5) Дүгнэлт, даалгавар (3 мин): сэтгэгдлийн хуудас','Үнэлгээ: оролцоо, бүлгийн ажил, богино тест','Хэрэглэгдэхүүн: сурах бичиг, '+TL(c,i)].join('\n')}}
 function sp(k,f,v){(S.plans[k]=S.plans[k]||{})[f]=v;save();toast('Хадгаллаа')}
 function ask(){const t=$('#qt').value.trim();if(!t)return;S.qa.push({id:Date.now(),sid:S.me,hw:+$('#qh').value,q:t,a:'',d:new Date().toISOString().slice(0,10)});save();go();toast('Асуулт багшид илгээгдлээ')}
 function reply(id){const v=$('#ra'+id).value.trim();if(!v)return;S.qa.find(x=>x.id==id).a=v;save();go();toast('Хариулт илгээгдлээ')}
@@ -184,4 +206,377 @@ function setM(id,k,v){const s=S.st.find(x=>x.id===id);s[k]=Math.min(100,Math.max
 function roleUI(){$('#role').value=S.role;const m=$('#me');m.style.display=S.role==='student'?'':'none';m.innerHTML=S.st.map(s=>`<option value="${s.id}" ${s.id==S.me?'selected':''}>${s.cls}-р · ${esc(s.name)}</option>`).join('')}
 $('#role').onchange=e=>{S.role=e.target.value;save();roleUI();go()};$('#me').onchange=e=>{S.me=+e.target.value;save();go()};
 addEventListener('hashchange',()=>go());roleUI();loginUI();go();
+</script>
+<script>
+/* ===== Ангийн туслах (Class Assistant): дүрэмд суурилсан, AI биш, backend-гүй ===== */
+(function () {
+'use strict';
+var KEY = 'ns_assistant_notes_v1';
+
+/* ---------- 1. Тэмдэглэлийн сан (10 анхны тэмдэглэл) ---------- */
+var SEED = [
+ {id:'s1', topic:'Нийгэмшилт', keys:['нийгэмших','нийгэмшүүлэгч','гэр бүл','хэм хэмжээ','үүрэг дүр','socialization'],
+  text:'Нийгэмшилт гэдэг нь хүн төрсөн цагаасаа нийгмийн үнэт зүйл, хэм хэмжээ, дүрэм журам, үүрэг дүрээ сурч, нийгмийн гишүүн болж төлөвших үйл явц юм. Үүнд гэр бүл, сургууль, үе тэнгийнхэн, хэвлэл мэдээллийн хэрэгсэл гол нөлөөтэй. Эдгээрийг нийгэмшүүлэгч институт гэж нэрлэнэ.'},
+ {id:'s2', topic:'Соёлын бүтэц', keys:['соёл','материаллаг','оюуны','үнэт зүйл','зан заншил','хэл','culture'],
+  text:'Соёл хоёр хэсгээс бүрдэнэ. Материаллаг соёл: барилга, хувцас, багаж хэрэгсэл гэх мэт нүдэнд харагдах зүйл. Оюун санааны соёл: хэл, шашин, үнэт зүйл, хэм хэмжээ, зан заншил, урлаг. Үнэт зүйл нь юуг сайн, чухал гэж үзэхийг, хэм хэмжээ нь хэрхэн биеэ авч явахыг заадаг.'},
+ {id:'s3', topic:'Нийгмийн давхраажилт', keys:['давхрага','ангилал','орлого','нэр хүнд','нийгмийн хөдөлгөөн','stratification','class'],
+  text:'Нийгмийн давхраажилт гэдэг нь хүмүүсийг орлого, боловсрол, эрх мэдэл, нэр хүндээр нь дээд, дунд, доод давхрагад хуваагддаг байдал юм. Давхраажилт бүх нийгэмд байдаг. Нээлттэй нийгэмд хүн өөрийн хүчин чармайлтаар давхраагаа өөрчилж болдог бөгөөд үүнийг нийгмийн хөдөлгөөн гэнэ.'},
+ {id:'s4', topic:'Нийгмийн өөрчлөлт', keys:['хувьсал','хувьсгал','шилжилт','технологи','change'],
+  text:'Нийгмийн өөрчлөлт гэдэг нь нийгмийн бүтэц, харилцаа, соёл цаг хугацааны явцад өөрчлөгдөхийг хэлнэ. Аажмаар, дэс дараатай явагдвал хувьсал, огцом бөгөөд үндсээр нь өөрчилбөл хувьсгал гэнэ. Шалтгаан нь технологийн хөгжил, эдийн засаг, хүн амын өөрчлөлт, шинэ үзэл санаа зэрэг байж болно.'},
+ {id:'s5', topic:'Нийгмийн судалгаа', keys:['асуумж','ярилцлага','ажиглалт','түүвэр','тоон','чанарын','survey','interview'],
+  text:'Нийгмийн судалгааны гол аргууд: асуумж (олон хүнээс нэг төрлийн асуултаар мэдээлэл авах), ярилцлага (цөөн хүнтэй гүнзгий ярьж мэдээлэл авах), ажиглалт (үйл явдлыг хажуугаас нь харж тэмдэглэх). Бүх хүнээс асуух боломжгүй тул түүвэр буюу судалгаанд оролцох хэсэг хүнийг сонгоно. Тоон мэдээлэл өгдөг арга нь тоон, үгээр тайлбарладаг арга нь чанарын судалгаа юм.'},
+ {id:'s6', topic:'Үндсэн хууль ба ардчилал', keys:['үндсэн хууль','ардчилал','сонгууль','хүний эрх','1992','constitution','democracy'],
+  text:'Монгол Улсын Үндсэн хууль 1992 онд батлагдаж, мөн оны 2-р сарын 12-нд хүчин төгөлдөр болсон. Энэ нь улсын хамгийн дээд хууль бөгөөд хүний эрх, эрх чөлөө, төрийн бүтцийг тодорхойлдог. Ардчиллын үндсэн зарчим: иргэдийн чөлөөт сонгууль, хүний эрх, эрх мэдлийн хуваарилалт, хууль дээдлэх ёс.'},
+ {id:'s7', topic:'Эрх мэдлийн хуваарилалт', keys:['хууль тогтоох','гүйцэтгэх','шүүх','засаглал','улсын их хурал','засгийн газар'],
+  text:'Төрийн эрх мэдлийг нэг газарт төвлөрүүлэхгүйн тулд гурван салаад хуваадаг. Хууль тогтоох засаглал хууль гаргана (Улсын Их Хурал). Гүйцэтгэх засаглал хуулийг хэрэгжүүлнэ (Засгийн газар). Шүүхийн засаглал маргааныг хуулиар шийднэ. Ингэснээр нэг байгууллага хэт их эрх мэдэлтэй болохоос сэргийлж, бие биенээ хянана.'},
+ {id:'s8', topic:'ДНБ ба инфляци', keys:['днб','gdp','инфляци','ажилгүйдэл','макро','үнийн өсөлт','эдийн засгийн үзүүлэлт'],
+  text:'Макро эдийн засгийн гол үзүүлэлтүүд. ДНБ (дотоодын нийт бүтээгдэхүүн): нэг жилд улс дотор үйлдвэрлэсэн бүх эцсийн бараа, үйлчилгээний нийт үнэ. Инфляци: бараа, үйлчилгээний үнэ ерөнхийдөө өсөх байдал. Ажилгүйдэл: ажил хийх чадвартай, ажил хайгаад олохгүй байгаа хүмүүсийн хувь.'},
+ {id:'s9', topic:'Эдийн засгийн өсөлт ба сайн сайхан байдал', keys:['өсөлт','сайн сайхан','хөгжил','hdi','хүний хөгжлийн индекс','growth'],
+  text:'Эдийн засгийн өсөлт гэдэг нь ДНБ өмнөх үеэс нэмэгдэхийг хэлнэ. Гэхдээ өсөлт өөрөө хүн бүрийн сайн сайхан байдал гэсэн үг биш. Орлогын ялгаа, ажлын байр, боловсрол, эрүүл мэнд, байгаль орчныг хамт харах хэрэгтэй. Үүнийг хүний хөгжлийн индекс (HDI) гэх мэт үзүүлэлтээр хэмждэг.'},
+ {id:'s10', topic:'Авлига', keys:['хээл хахууль','ашиг сонирхол','ил тод','шударга','corruption','авлигатай тэмцэх'],
+  text:'Авлига гэдэг нь албан тушаал, эрх мэдлээ хувийн ашиг хонжоо олоход ашиглахыг хэлнэ (жишээ нь хээл хахууль). Үр дагавар: төрд итгэх итгэл буурах, шударга бус өрсөлдөөн үүсэх, төсвийн мөнгө зөв зарцуулагдахгүй байх. Авлигатай тэмцэхэд ил тод байдал, хариуцлага, иргэдийн оролцоо чухал.'}
+];
+function copySeed() { return SEED.map(function (n) { return {id:n.id, topic:n.topic, keys:n.keys.slice(), text:n.text}; }); }
+function validNote(n) { return n && typeof n.topic === 'string' && typeof n.text === 'string'; }
+function loadNotes() {
+  try {
+    var r = localStorage.getItem(KEY);
+    if (r !== null) { var a = JSON.parse(r); if (Array.isArray(a)) return a.filter(validNote); }
+  } catch (e) {}
+  return copySeed();
+}
+function saveNotes(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+
+//ENGINE_START
+/* ---------- 2. Асуултыг ойлгох (stop-word, stem, prefix) ---------- */
+var STOP = {};
+('юу вэ бэ гэж нь ба болон байна байдаг уу үү юм энэ тэр хэрхэн яаж ямар хэн хаана би надад бол гэх мөн эсвэл талаар тухай хэд чинь байх гэдэг гэсэн хийх тайлбарла тайлбарлаж хэлж өг өгөөч уучлаарай нийгэм нийгмийн нийгмийг нийгм судлал ' +
+ 'the a an is are was were what how do does did of to in on and or me my i about tell explain please can you it this that with for').split(' ').forEach(function (w) { STOP[w] = 1; });
+var MN_SUF = ['ууд','үүд','аас','ээс','оос','өөс','аар','ээр','оор','өөр','тай','тэй','той','ийн','ийг','ыг','ын','ий'];
+var CYR = /[\u0400-\u04FF]/;
+function tokenize(s) { return String(s).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean); }
+function stem(w) {
+  if (/^[a-z]+$/.test(w)) {
+    if (w.length > 5 && w.slice(-3) === 'ing') return w.slice(0, -3);
+    if (w.length > 4 && w.slice(-2) === 'ed') return w.slice(0, -2);
+    if (w.length > 4 && w.slice(-2) === 'es') return w.slice(0, -2);
+    if (w.length > 3 && w.slice(-1) === 's') return w.slice(0, -1);
+    return w;
+  }
+  for (var i = 0; i < MN_SUF.length; i++) {
+    var s = MN_SUF[i];
+    if (w.length >= s.length + 4 && w.slice(-s.length) === s) return w.slice(0, -s.length);
+  }
+  return w;
+}
+function skel(w) { return w.replace(/[аэиоуүөеёюяы]/g, ''); }
+function commonPrefix(a, b) { var i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; }
+function same(a, b) {
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) >= 4 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) return true;
+  if (CYR.test(a) && CYR.test(b)) {
+    if (a.length >= 6 && b.length >= 6 && commonPrefix(a, b) >= 5) return true;
+    if (a.length >= 4 && b.length >= 4) { var x = skel(a); if (x.length >= 3 && x === skel(b)) return true; }
+  }
+  return false;
+}
+function prep(text) {
+  var out = [], seen = {};
+  tokenize(text).forEach(function (w) {
+    if (w.length < 2 || STOP[w]) return;
+    var s = stem(w);
+    if (s.length < 2 || STOP[s] || seen[s]) return;
+    seen[s] = 1; out.push(s);
+  });
+  return out;
+}
+
+/* ---------- 3. Тэмдэглэлээс оноо тооцох ---------- */
+function scoreNotes(q) {
+  var res = [];
+  loadNotes().forEach(function (n) {
+    var t = prep(n.topic), k = prep((n.keys || []).join(' ')), x = prep(n.text), sc = 0, m = 0, th = false;
+    q.forEach(function (w) {
+      var l = 0;
+      if (t.some(function (z) { return same(w, z); })) { l = 3; th = true; }
+      else if (k.some(function (z) { return same(w, z); })) l = 2;
+      else if (x.some(function (z) { return same(w, z); })) l = 1;
+      if (l) { sc += l; m++; }
+    });
+    if (sc) res.push({n: n, sc: sc, m: m, th: th});
+  });
+  res.sort(function (a, b) { return b.sc - a.sc || b.m - a.m; });
+  return res;
+}
+
+/* ---------- 4. Эрх (role) ---------- */
+function role() { return S.auth === 'teacher' ? 'teacher' : S.auth === 'student' ? 'student' : 'visitor'; }
+function has(T, list, exact) {
+  return T.some(function (t) {
+    return list.some(function (k) {
+      if (!CYR.test(k)) return t === k || stem(t) === k;   // англи үг: яг таарах (market != mark)
+      return exact ? t === k : t.indexOf(k) === 0;          // монгол үг: угтвараар (дүн -> дүнгийн)
+    });
+  });
+}
+var GREET = {};
+'сайн байна уу үү бна мэнд сайнуу sain hello hi hey'.split(' ').forEach(function (w) { GREET[w] = 1; });
+function incl(low, list) { return list.some(function (k) { return low.indexOf(k) !== -1; }); }
+function classOf(low, dflt) { var m = low.match(/(?:^|[^0-9])(1[012])(?![0-9])/); return m ? +m[1] : dflt; }
+function nameOf(low) {
+  for (var i = 0; i < S.st.length; i++) if (low.indexOf(S.st[i].name.toLowerCase()) !== -1) return S.st[i];
+  return null;
+}
+function attCounts(sid) {
+  var c = {p: 0, a: 0, s: 0};
+  Object.keys(S.att).forEach(function (k) { var v = S.att[k][sid]; if (v && c[v] !== undefined) c[v]++; });
+  return c;
+}
+function more(list, n) { return list.length > n ? list.slice(0, n).concat(['… болон бусад ' + (list.length - n)]) : list; }
+var LOGIN_HINT = 'Энэ мэдээллийг харахын тулд эхлээд нэвтэрнэ үү.';
+
+/* ---------- 5. Сайтад байгаа мэдээллийн хариултууд ---------- */
+function marksAns(low) {
+  var r = role();
+  if (r === 'visitor') return {text: LOGIN_HINT + ' Нэвтрээгүй зочинд дүнгийн мэдээлэл өгөхгүй.'};
+  if (r === 'student') {
+    if (nameOf(low) && nameOf(low).id !== S.me || incl(low, ['бусад', 'найз', 'ангийнх', 'ангийн дундаж', 'бүх сурагч', 'classmate', 'other', 'everyone', 'class average']))
+      return {text: 'Уучлаарай, би зөвхөн таны өөрийн дүнг харуулна. Бусад сурагчийн болон ангийн дүнг өгөх боломжгүй.'};
+    var s = me(), t = tot(s);
+    return {text: 'Таны дүн (' + s.cls + '-р анги):\nДаалгавар: ' + s.hw + '\nБогино шалгалт: ' + s.quiz + '\nУлирлын шалгалт: ' + s.exam + '\nНийт: ' + t + ' (' + letter(t) + ')\nТомьёо: даалгавар 30% + богино шалгалт 30% + улирлын шалгалт 40%.'};
+  }
+  var st = nameOf(low);
+  if (st) { var tt = tot(st); return {text: st.name + ' (' + st.cls + '-р анги): даалгавар ' + st.hw + ', богино шалгалт ' + st.quiz + ', улирлын шалгалт ' + st.exam + '. Нийт: ' + tt + ' (' + letter(tt) + ').'}; }
+  var c = classOf(low, S.cls), m = S.st.filter(function (x) { return x.cls === c; });
+  var below = m.filter(function (x) { return tot(x) < 60; }).length;
+  return {text: c + '-р ангийн дундаж дүн: ' + avg(m.map(tot)) + '. 60-аас доош дүнтэй: ' + below + ' сурагч (нийт ' + m.length + '). Нэр, дэлгэрэнгүйг «Дүн» хуудаснаас харна уу.'};
+}
+function attAns(low) {
+  var r = role();
+  if (r === 'visitor') return {text: LOGIN_HINT + ' Нэвтрээгүй зочинд ирцийн мэдээлэл өгөхгүй.'};
+  if (r === 'student') {
+    if (nameOf(low) && nameOf(low).id !== S.me || incl(low, ['бусад', 'найз', 'ангийнх', 'бүх сурагч', 'classmate', 'other', 'everyone']))
+      return {text: 'Уучлаарай, би зөвхөн таны өөрийн ирцийг харуулна.'};
+    var c = attCounts(S.me), n = c.p + c.a + c.s;
+    return {text: n ? 'Таны ирц: ирсэн ' + c.p + ', тасалсан ' + c.a + ', өвчтэй ' + c.s + ' (нийт ' + n + ' өдөр бүртгэгдсэн).' : 'Таны ирцийн бүртгэл одоогоор алга байна.'};
+  }
+  var st = nameOf(low);
+  if (st) { var q = attCounts(st.id); return {text: st.name + ': ирсэн ' + q.p + ', тасалсан ' + q.a + ', өвчтэй ' + q.s + '.'}; }
+  var cl = classOf(low, S.cls), rec = S.att[today + '|' + cl];
+  if (!rec) return {text: 'Өнөөдөр (' + today + ') ' + cl + '-р ангийн ирц бүртгэгдээгүй байна. «Ирц» хуудаснаас бүртгэнэ үү.'};
+  var m = S.st.filter(function (x) { return x.cls === cl; }), k = {p: 0, a: 0, s: 0};
+  m.forEach(function (x) { if (rec[x.id] && k[rec[x.id]] !== undefined) k[rec[x.id]]++; });
+  return {text: 'Өнөөдөр (' + today + ') ' + cl + '-р анги: ирсэн ' + k.p + ', тасалсан ' + k.a + ', өвчтэй ' + k.s + ' (нийт ' + m.length + ' сурагч).'};
+}
+function hwAns(low) {
+  var r = role();
+  if (r === 'visitor') return {text: LOGIN_HINT + ' Даалгаврыг нэвтэрсэн хэрэглэгчид харуулна.'};
+  var list;
+  if (r === 'student') {
+    var me_ = me();
+    list = S.hw.filter(function (h) { return h.cls === me_.cls; }).sort(function (a, b) { return String(a.due).localeCompare(String(b.due)); });
+    if (!list.length) return {text: 'Танай ангид одоогоор даалгавар алга байна.'};
+    return {text: 'Таны даалгаврууд:\n' + more(list.map(function (h) { return '• ' + h.title + ' — хугацаа: ' + h.due + (S.done[h.id + '|' + S.me] ? ' ✓ гүйцэтгэсэн' : ' (хийгээгүй)'); }), 6).join('\n')};
+  }
+  var c = classOf(low, 0);
+  list = S.hw.filter(function (h) { return !c || h.cls === c; }).sort(function (a, b) { return String(a.due).localeCompare(String(b.due)); });
+  if (!list.length) return {text: 'Даалгавар алга байна.'};
+  return {text: 'Даалгаврууд' + (c ? ' (' + c + '-р анги)' : '') + ':\n' + more(list.map(function (h) {
+    var n = S.st.filter(function (s) { return s.cls === h.cls; }), d = n.filter(function (s) { return S.done[h.id + '|' + s.id]; }).length;
+    return '• ' + h.title + ' (' + h.cls + '-р анги) — хугацаа: ' + h.due + ', гүйцэтгэл ' + d + '/' + n.length;
+  }), 6).join('\n')};
+}
+function schedAns() {
+  if (role() === 'teacher') {
+    var rows = S.prof.sched.map(function (r) { return '• ' + r[0] + ' — ' + r[1] + ' — ' + r[2]; });
+    return {text: 'Таны хичээлийн хуваарь:\n' + rows.join('\n') + '\nӨрөөний мэдээлэл энэ сайтад бүртгэгдээгүй байна.'};
+  }
+  return {text: 'Хичээлийн хуваарь, өрөөний мэдээлэл энэ сайтад сурагчдад харагдахгүй. Багшаасаа асууна уу.'};
+}
+function newsAns() { return {text: 'Одоогоор энэ сайтад мэдээ, зарлал байхгүй байна.'}; }
+function contactAns() {
+  if (role() === 'teacher') return {text: 'Сурагч, эцэг эхийн утасны дугаарыг би чатад харуулахгүй. «Сурагчийн хэсэг» хуудаснаас харна уу.'};
+  return {text: 'Уучлаарай, утасны дугаар, холбоо барих мэдээллийг би өгдөггүй. Багшаасаа шууд асууна уу.'};
+}
+function teacherAns() {
+  if (role() === 'visitor') return {text: 'Багшийн мэдээллийг харахын тулд нэвтэрнэ үү.'};
+  var nm = S.prof.reg ? S.prof.name : 'Нийгэм судлалын багш';
+  return {text: 'Багш: ' + nm + '\nБоловсрол: ' + S.prof.edu};
+}
+function topicLinks(q) {
+  var best = null, bc = 0;
+  C.forEach(function (c) {
+    TOPS[c].forEach(function (name, i) {
+      var t = prep(name), cnt = 0;
+      q.forEach(function (w) { if (t.some(function (z) { return same(w, z); })) cnt++; });
+      if (cnt > bc) { bc = cnt; best = {c: c, i: i}; }
+    });
+  });
+  return bc >= 2 ? best : null;
+}
+function resAns(low, q) {
+  var r = role(), links = [], cl = classOf(low, r === 'student' ? me().cls : 0);
+  var books = {10: 'https://econtent.edu.mn/pages/more.php?id=263', 11: 'https://econtent.edu.mn/pages/more.php?id=350', 12: 'https://econtent.edu.mn/book/12rangi'};
+  var tl = topicLinks(q);
+  if (tl) links.push({label: tl.c + '-р анги: ' + TOPS[tl.c][tl.i], href: TL(tl.c, tl.i)});
+  (cl ? [cl] : C).forEach(function (c) {
+    links.push({label: 'Нийгэм судлал ' + c + ' — сурах бичиг', href: books[c]});
+    links.push({label: c + '-р анги — видео хичээлүүд', href: EL(c)});
+  });
+  return {text: 'Сурах бичиг, видео хичээлийн холбоосууд (econtent.edu.mn):', links: links};
+}
+function helpAns() {
+  var t = loadNotes().map(function (n) { return n.topic; });
+  return {text: 'Би дараах сэдвээр тайлбар өгч чадна:\n' + t.map(function (x) { return '• ' + x; }).join('\n') + '\nМөн сурах бичиг, видео хичээл' + (role() === 'visitor' ? '' : ', даалгавар, дүн, ирцийн') + ' талаар асууж болно.'};
+}
+function fallbackAns() {
+  var t = loadNotes().slice(0, 4).map(function (n) { return n.topic; });
+  return {text: 'Уучлаарай, би энэ асуултад хариулж чадсангүй. Би зөвхөн энэ сайтын тэмдэглэлд байгаа мэдээллээс хариулдаг.' + (t.length ? ' Жишээ нь эдгээр сэдвийг асууж үзээрэй: ' + t.join(', ') + '.' : '') + ' Бүх сэдвийг харахыг хүвэл «Тусламж» гэж бичнэ үү.'};
+}
+
+/* ---------- 6. Гол функц ---------- */
+function answer(raw) {
+  raw = String(raw || '').trim();
+  if (!raw) return null;
+  var low = raw.toLowerCase(), T = tokenize(raw);
+  if (T.length && T.length <= 4 && T.every(function (t) { return GREET[t]; }))
+    return {text: 'Сайн байна уу! Асуултаа бичээрэй, эсвэл «Тусламж» гэж бичиж надаас юу асууж болохыг харна уу.'};
+  if (incl(low, ['тусламж', 'тусал', 'help', 'сэдвүүд', 'topics', 'menu', 'жагсаалт', 'юу асууж', 'юу мэд', 'асууж болох', 'what can you', 'what do you know', 'чадах']))
+    return helpAns();
+  if (has(T, ['утас', 'имэйл', 'email', 'phone', 'contact', 'parent', 'эцэг', 'хаяг']) || has(T, ['холбоо', 'холбоог', 'холбогдох'], true)) return contactAns();
+  if (has(T, ['дүн', 'оноо', 'mark', 'grade', 'score', 'gpa'])) return marksAns(low);
+  if (has(T, ['ирц', 'тасал', 'ирсэн', 'өвчтэй', 'attend', 'absent', 'хоцор'])) return attAns(low);
+  if (has(T, ['хуваарь', 'хуваари', 'өрөө', 'schedule', 'timetable', 'room']) || (low.indexOf('хэзээ') !== -1 && low.indexOf('хичээл') !== -1)) return schedAns();
+  if (has(T, ['даалгавар', 'даалгавр', 'хугацаа', 'дуус', 'deadline', 'due', 'homework', 'assignment'])) return hwAns(low);
+  if (has(T, ['мэдээ', 'мэдээний', 'зарлал', 'зарлалууд', 'news', 'announcement'], true)) return newsAns();
+  if (has(T, ['ном', 'материал', 'холбоос', 'resource', 'book', 'textbook', 'видео', 'video', 'econtent']) || incl(low, ['сурах бичиг'])) return resAns(low, prep(raw));
+  if (has(T, ['багш', 'teacher'])) return teacherAns();
+  var q = prep(raw), res = q.length ? scoreNotes(q) : [];
+  if (res.length && (res[0].th || res[0].m >= 2)) {
+    var out = {text: res[0].n.text};
+    if (res[1] && res[1].sc >= 0.6 * res[0].sc) out.related = 'Холбогдох: ' + res[1].n.topic;
+    return out;
+  }
+  return fallbackAns();
+}
+//ENGINE_END
+
+/* ---------- 7. Чат дэлгэц ---------- */
+var fab = document.createElement('button');
+fab.id = 'asst-fab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Ангийн туслах нээх'); fab.textContent = '✦';
+var panel = document.createElement('div');
+panel.id = 'asst-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Ангийн туслах');
+var head = document.createElement('div'); head.className = 'asst-h';
+var ht = document.createElement('div');
+var h1 = document.createElement('b'); h1.textContent = 'Ангийн туслах';
+var h2 = document.createElement('small'); h2.textContent = 'AI демо — зөвхөн энэ сайтын мэдээллээс хариулна';
+ht.appendChild(h1); ht.appendChild(h2);
+var closeB = document.createElement('button'); closeB.type = 'button'; closeB.setAttribute('aria-label', 'Хаах'); closeB.textContent = '×';
+head.appendChild(ht); head.appendChild(closeB);
+var msgs = document.createElement('div'); msgs.id = 'asst-msgs'; msgs.setAttribute('aria-live', 'polite');
+var chips = document.createElement('div'); chips.id = 'asst-chips';
+var form = document.createElement('form'); form.id = 'asst-form'; form.autocomplete = 'off';
+var inp = document.createElement('input'); inp.id = 'asst-in'; inp.type = 'text'; inp.maxLength = 300; inp.placeholder = 'Асуултаа бичнэ үү...'; inp.setAttribute('aria-label', 'Асуулт');
+var sendB = document.createElement('button'); sendB.type = 'submit'; sendB.textContent = 'Илгээх';
+form.appendChild(inp); form.appendChild(sendB);
+panel.appendChild(head); panel.appendChild(msgs); panel.appendChild(chips); panel.appendChild(form);
+document.body.appendChild(panel); document.body.appendChild(fab);
+
+var busy = false, lastKey = null;
+function roleKey() { return role() + ':' + (role() === 'student' ? S.me : ''); }
+function addMsg(who, text) {
+  var d = document.createElement('div'); d.className = 'asst-m ' + who; d.textContent = text;
+  msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d;
+}
+function fill(el, r) {
+  while (el.firstChild) el.removeChild(el.firstChild);
+  el.appendChild(document.createTextNode(r.text));
+  (r.links || []).forEach(function (l) {
+    if (String(l.href).indexOf('https://') !== 0) return;
+    var p = document.createElement('div'), a = document.createElement('a');
+    a.href = l.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = l.label;
+    p.appendChild(a); el.appendChild(p);
+  });
+  if (r.related) { var s = document.createElement('span'); s.className = 'rel'; s.textContent = r.related; el.appendChild(s); }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function setChips() {
+  while (chips.firstChild) chips.removeChild(chips.firstChild);
+  var r = role();
+  var list = r === 'teacher' ? ['Ангийн дүн', 'Өнөөдрийн ирц', 'Даалгаврууд', 'Тусламж']
+    : r === 'student' ? ['Нийгмийн давхраажилт гэж юу вэ?', 'Миний даалгавар', 'Миний дүн', 'Сурах бичиг']
+    : ['Нийгэмшилт гэж юу вэ?', 'ДНБ гэж юу вэ?', 'Сурах бичиг', 'Тусламж'];
+  list.forEach(function (t) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+    b.addEventListener('click', function () { send(t); });
+    chips.appendChild(b);
+  });
+}
+function greet() {
+  var r = role(), who = r === 'teacher' ? ', багш аа' : r === 'student' ? ', ' + me().name : '';
+  var tail = r === 'teacher' ? 'Тэмдэглэл, даалгавар, ангийн дүн, ирцийн талаар асууж болно.'
+    : r === 'student' ? 'Хичээлийн сэдэв, өөрийн даалгавар, дүн, ирцийн талаар асуугаарай.'
+    : 'Хичээлийн сэдвийн тэмдэглэл, сурах бичгийн холбоосоор тусална. Дүн, даалгавар харахын тулд нэвтэрнэ үү.';
+  addMsg('b', 'Сайн байна уу' + who + '! Би Ангийн туслах. Би жинхэнэ хиймэл оюун биш, зөвхөн энэ сайтын тэмдэглэлээс хариулдаг. ' + tail);
+}
+function resetChat() { while (msgs.firstChild) msgs.removeChild(msgs.firstChild); lastKey = null; busy = false; }
+function guard() {
+  var k = roleKey();
+  if (k !== lastKey) { resetChat(); lastKey = k; setChips(); greet(); }
+}
+function send(txt) {
+  txt = String(txt || '').trim();
+  if (!txt || busy) return;
+  guard();
+  addMsg('u', txt); busy = true;
+  var b = addMsg('b', '...');
+  setTimeout(function () {
+    var r;
+    try { r = answer(txt); } catch (e) { r = {text: 'Уучлаарай, алдаа гарлаа. Дахин оролдоно уу.'}; }
+    fill(b, r || {text: '...'}); busy = false;
+  }, 500);
+}
+function openP() { panel.classList.add('on'); guard(); inp.focus(); }
+function closeP() { panel.classList.remove('on'); }
+fab.addEventListener('click', function () { if (panel.classList.contains('on')) closeP(); else openP(); });
+closeB.addEventListener('click', closeP);
+form.addEventListener('submit', function (e) { e.preventDefault(); var v = inp.value; inp.value = ''; send(v); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeP(); });
+
+/* нэвтрэх/гарах үед чатыг цэвэрлэнэ (өмнөх хэрэглэгчийн мэдээлэл үлдэхгүй) */
+var _logout = window.logout, _doLogin = window.doLogin;
+window.logout = function () { var r = _logout.apply(this, arguments); resetChat(); closeP(); return r; };
+window.doLogin = function () { var r = _doLogin.apply(this, arguments); if (panel.classList.contains('on')) guard(); return r; };
+
+/* ---------- 8. Багшийн хуудас: тэмдэглэл нэмэх, устгах ---------- */
+V.notes = function () {
+  if (S.auth !== 'teacher') return '<div class="card"><h2>🤖 Туслахын тэмдэглэл</h2><div class="mut">Энэ хуудас зөвхөн багшид нээлттэй.</div></div>';
+  var a = loadNotes();
+  return '<div class="card"><h2>🤖 Туслахын тэмдэглэл нэмэх</h2><div class="mut">Энд нэмсэн тэмдэглэл чатад шууд ажиллана. Тэмдэглэл зөвхөн энэ хөтөч дотор хадгалагдана.</div>' +
+    '<div class="row" style="margin-top:10px"><input id="nt" maxlength="80" placeholder="Сэдэв (жишээ: Хүний эрх)" style="flex:1;min-width:200px"></div>' +
+    '<textarea id="nx" rows="4" maxlength="1200" style="width:100%" placeholder="Тайлбар (сурагчид ойлгомжтой хэлээр)"></textarea>' +
+    '<div class="row" style="margin-top:8px"><input id="nk" maxlength="160" placeholder="Түлхүүр үгс, таслалаар (заавал биш)" style="flex:1;min-width:200px"><button onclick="addNote()">Нэмэх</button></div></div>' +
+    '<div class="card"><h2>Бүх тэмдэглэл (' + a.length + ')</h2><div class="row"><button class="alt" onclick="resetNotes()">Анхны 10 тэмдэглэлийг сэргээх</button></div>' +
+    (a.map(function (n, i) {
+      return '<div class="card" style="margin:0 0 10px"><div class="row" style="margin:0;justify-content:space-between;flex-wrap:nowrap"><b>' + esc(n.topic) + '</b><button class="alt" aria-label="Устгах" onclick="delNote(' + i + ')">×</button></div><div class="mut">' + esc(n.text) + '</div>' +
+        ((n.keys && n.keys.length) ? '<div class="mut" style="margin-top:4px">Түлхүүр: ' + esc(n.keys.join(', ')) + '</div>' : '') + '</div>';
+    }).join('') || '<span class="mut">Тэмдэглэл алга</span>') + '</div>';
+};
+window.addNote = function () {
+  var t = $('#nt').value.trim(), x = $('#nx').value.trim(), k = $('#nk').value;
+  if (!t || !x) { toast('Сэдэв болон тайлбараа бөглөнө үү'); return; }
+  var a = loadNotes();
+  a.push({id: 'n' + Date.now(), topic: t, keys: k.split(/[,;]+/).map(function (s) { return s.trim(); }).filter(Boolean), text: x});
+  saveNotes(a); go(); toast('Тэмдэглэл нэмэгдлээ — чатад шууд ажиллана');
+};
+window.delNote = function (i) {
+  var a = loadNotes(); if (i < 0 || i >= a.length) return;
+  a.splice(i, 1); saveNotes(a); go(); toast('Тэмдэглэл устгагдлаа');
+};
+window.resetNotes = function () {
+  if (!confirm('Анхны 10 тэмдэглэлийг сэргээх үү? Таны нэмсэн тэмдэглэлүүд устна.')) return;
+  saveNotes(copySeed()); go(); toast('Анхны тэмдэглэлүүд сэргэлээ');
+};
+go();
+})();
 </script></body></html>
